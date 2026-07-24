@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+
+# TensorBoard logs
+logs/
+
+# Environnements
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Fichiers temporaires
+*.tmp
