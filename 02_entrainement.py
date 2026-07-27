@@ -74,11 +74,16 @@ val_ds = val_ds.cache().prefetch(AUTOTUNE)
 # ------------------------------------------------------------------
 # 2. Construction du modele
 # ------------------------------------------------------------------
-# Data augmentation : le modele voit des variantes -> moins d'overfitting.
+# Data augmentation : le modele voit des variantes -> moins d'overfitting ET
+# meilleure robustesse au changement d'environnement (domain shift : entraine
+# a la maison, utilise a l'ecole). La luminosite/contraste aleatoires aident a
+# supporter un eclairage different le jour de la demo.
 data_augmentation = tf.keras.Sequential([
     layers.RandomFlip("horizontal"),
-    layers.RandomRotation(0.1),
-    layers.RandomZoom(0.1),
+    layers.RandomRotation(0.15),
+    layers.RandomZoom(0.15),
+    layers.RandomBrightness(0.2),   # +/- luminosite -> robustesse a l'eclairage
+    layers.RandomContrast(0.2),     # +/- contraste
 ], name="data_augmentation")
 
 # Modele de base pre-entraine, GELE (feature extraction)
