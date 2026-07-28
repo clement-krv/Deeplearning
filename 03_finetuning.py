@@ -43,7 +43,18 @@ val_ds = tf.keras.utils.image_dataset_from_directory(
     DOSSIER_DATASET, validation_split=0.2, subset="validation",
     seed=SEED, image_size=IMG_SIZE, batch_size=BATCH_SIZE, label_mode="int")
 class_names = train_ds.class_names
+num_classes = len(class_names)
 print("Classes :", class_names)
+
+# Pondération des classes (compense le déséquilibre du dataset)
+compte = {}
+for i, nom in enumerate(class_names):
+    compte[i] = len([f for f in os.listdir(os.path.join(DOSSIER_DATASET, nom))
+                     if f.lower().endswith((".jpg", ".jpeg", ".png"))])
+total_images = sum(compte.values())
+class_weight = {i: total_images / (num_classes * n) for i, n in compte.items()}
+print("Pondération des classes :",
+      {class_names[i]: round(w, 2) for i, w in class_weight.items()})
 
 AUTOTUNE = tf.data.AUTOTUNE
 train_ds = train_ds.cache().prefetch(AUTOTUNE)
@@ -97,7 +108,8 @@ tensorboard_cb = callbacks.TensorBoard(log_dir="logs/finetuning")
 # ------------------------------------------------------------------
 history = model.fit(
     train_ds, validation_data=val_ds, epochs=EPOCHS,
-    callbacks=[early_stopping, tensorboard_cb], verbose=2)
+    callbacks=[early_stopping, tensorboard_cb],
+    class_weight=class_weight, verbose=2)
 
 model.save("models/modele_finetuning.keras")
 print("\nModele sauvegarde : models/modele_finetuning.keras")

@@ -86,4 +86,13 @@
 - **Modèle final retenu :** `models/modele_finetuning.keras`.
 - **À vérifier :** test webcam réel (le « rien → montre » a-t-il disparu ? robustesse lumière/angles ?).
 
-## Entrée 5 — … (test webcam du modèle final)
+## Entrée 5 — Dataset élargi + pondération des classes
+
+- **Date :** 2026-07-27
+- **Changements :** dataset porté à 1304 images (airpods 301, iphone 301, montre 201, fond 501). Ajout de `class_weight` (inversement proportionnel au nombre d'images) pour compenser le déséquilibre : fond_autre 0.65, ma_montre 1.62, airpods/iphone 1.08.
+- **Résultats :** baseline 93,1 % → **fine-tuning 95,4 % val acc** (loss 0,11). Matrice : montre **44/44** ; fond 96/103 ; airpods 54/56 ; iphone 54/57.
+- **Analyse :** score plus bas qu'à l'Entrée 4 (99,5 %) mais **plus honnête** — dataset plus gros et plus varié, moins de fuite de données, classes rééquilibrées. Le `class_weight` garantit que la montre (minoritaire) reste parfaitement apprise. Le faux positif « rien → montre » est fortement réduit (3/103).
+- **Modèle final retenu :** `models/modele_finetuning.keras`.
+- **À vérifier :** test webcam sur le campus (domain shift), en tenant l'objet près de la caméra.
+
+## Entrée 6 — … (test campus + réglages finaux)
