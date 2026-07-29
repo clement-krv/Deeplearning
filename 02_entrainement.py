@@ -66,6 +66,19 @@ os.makedirs("models", exist_ok=True)
 with open("models/classes.txt", "w", encoding="utf-8") as f:
     f.write("\n".join(class_names))
 
+# Pondération des classes (class_weight) pour compenser le déséquilibre du
+# dataset (ex. fond_autre bien plus fourni que ma_montre). Chaque classe reçoit
+# un poids inversement proportionnel à son nombre d'images : les classes
+# minoritaires comptent davantage dans la loss -> elles restent bien apprises.
+compte = {}
+for i, nom in enumerate(class_names):
+    compte[i] = len([f for f in os.listdir(os.path.join(DOSSIER_DATASET, nom))
+                     if f.lower().endswith((".jpg", ".jpeg", ".png"))])
+total_images = sum(compte.values())
+class_weight = {i: total_images / (num_classes * n) for i, n in compte.items()}
+print("Pondération des classes :",
+      {class_names[i]: round(w, 2) for i, w in class_weight.items()})
+
 # Optimisation du pipeline (cache + prefetch pour aller plus vite)
 AUTOTUNE = tf.data.AUTOTUNE
 train_ds = train_ds.cache().prefetch(AUTOTUNE)
@@ -74,11 +87,16 @@ val_ds = val_ds.cache().prefetch(AUTOTUNE)
 # ------------------------------------------------------------------
 # 2. Construction du modele
 # ------------------------------------------------------------------
-# Data augmentation : le modele voit des variantes -> moins d'overfitting.
+# Data augmentation : le modele voit des variantes -> moins d'overfitting ET
+# meilleure robustesse au changement d'environnement (domain shift : entraine
+# a la maison, utilise a l'ecole). La luminosite/contraste aleatoires aident a
+# supporter un eclairage different le jour de la demo.
 data_augmentation = tf.keras.Sequential([
     layers.RandomFlip("horizontal"),
-    layers.RandomRotation(0.1),
-    layers.RandomZoom(0.1),
+    layers.RandomRotation(0.15),
+    layers.RandomZoom(0.15),
+    layers.RandomBrightness(0.2),   # +/- luminosite -> robustesse a l'eclairage
+    layers.RandomContrast(0.2),     # +/- contraste
 ], name="data_augmentation")
 
 # Modele de base pre-entraine, GELE (feature extraction)
@@ -124,6 +142,7 @@ history = model.fit(
     validation_data=val_ds,
     epochs=EPOCHS,
     callbacks=[early_stopping, tensorboard_cb],
+    class_weight=class_weight,
     verbose=2,
 )
 
