@@ -120,3 +120,12 @@ R : Un découpage propre par vidéo pour des métriques honnêtes, beaucoup plus
 
 **Q : Pourquoi normaliser/rescaler les images ?**
 R : MobileNetV2 attend des pixels entre -1 et 1. Je fais ce rescaling dans le modèle. Plus généralement, normaliser aide l'optimisation à converger.
+
+**Q : C'est quoi le class_weight, et pourquoi l'avoir utilisé ?**
+R : Mon dataset était déséquilibré (fond ~547 images, montre ~334). Sans rien faire, le modèle favorise la classe majoritaire. Le class_weight donne un poids plus fort aux classes minoritaires dans la loss, pour qu'elles restent bien apprises. Grâce à ça, ma montre est reconnue à 63/64 en validation.
+
+**Q : Pourquoi les AirPods sont plus durs à reconnaître ?**
+R : C'est un petit objet. À distance de la webcam, il occupe peu de pixels et le décor (proche de ma classe "fond") domine l'image. Solution : les tenir près de la caméra pour qu'ils remplissent le cadre. C'est une limite typique de la classification d'images sur petits objets.
+
+**Q : Tu as deux scripts de démo, pourquoi ?**
+R : `04_demo_temps_reel.py` affiche les probabilités de chaque classe — utile pour déboguer pendant mes tests. `05_demo_finale.py` est épuré pour la soutenance : il affiche seulement le nom de l'objet reconnu, et rien quand il n'y a que du fond.

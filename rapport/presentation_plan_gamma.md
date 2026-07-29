@@ -19,10 +19,11 @@ Projet Frameworks Deep Learning — ESGI 4A Mastère
 
 ## 3. Les objets & la collecte de données
 - 3 objets + classe "fond_autre" (anti faux positifs)
-- Dataset maison : ~200 images/classe, capturées à la webcam
+- Dataset maison capturé à la webcam : ~1480 images
+  (AirPods 301, iPhone 301, Montre 334, Fond 547)
 - Mode "capture continue" (~4 img/s) en tournant l'objet
 - Variété volontaire : angles, distances, fonds, lumières
-- Total : ~920 images
+- Classes rééquilibrées via class_weight (le fond était sur-représenté)
 
 ## 4. Pourquoi le Transfer Learning ?
 - Entraîner un CNN de zéro = millions d'images + GPU + semaines
@@ -68,26 +69,30 @@ Projet Frameworks Deep Learning — ESGI 4A Mastère
 - Data Augmentation (flip/rotation/zoom/luminosité/contraste)
 - Dropout (anti-overfitting)
 - Early Stopping (arrêt auto sur val_loss)
-- Fine-Tuning (dégel des couches profondes, LR très faible 1e-5)
+- Fine-Tuning (dégel de 19 couches profondes, LR très faible 1e-5, BatchNorm gelées)
+- class_weight (compense le déséquilibre des classes)
 - Enrichissement ciblé du dataset
 
 ## 11. Résultats
-- Baseline (MobileNetV2 gelé) : val accuracy ~97,8 %
-- Après fine-tuning : val accuracy ~99,5 %, loss 0,03
-- Matrice de confusion : quasi diagonale (1 erreur / 184)
-- [Capture TensorBoard : courbes train vs validation]
-- [Capture matrice de confusion]
+- Baseline (MobileNetV2 gelé) : val accuracy ~94,9 %
+- Après fine-tuning : val accuracy ~97,6 %, loss 0,10
+- Matrice de confusion : 7 erreurs / 296, toutes les classes > 96 %
+  (Fond 108/111, Montre 63/64, AirPods 61/62, iPhone 57/59)
+- Honnêteté : scores encore un peu optimistes (fuite de données résiduelle)
+- [Capture : rapport/courbes_finetuning.png]
+- [Capture : rapport/matrice_confusion_finetuning.png]
 
 ## 12. Démonstration live
 - Reconnaissance en temps réel via webcam (OpenCV)
-- Affichage classe + niveau de confiance + histogramme
-- [DÉMO EN DIRECT]
+- Script de démo épuré : affiche juste le nom de l'objet, rien sur le fond
+- [DÉMO EN DIRECT] — tenir les objets près de la caméra
 
 ## 13. Limites du système
-- Reconnaissance de CATÉGORIE, pas d'instance exacte (pas la gravure)
+- Reconnaissance de CATÉGORIE, pas d'instance exacte (pas la gravure CK)
+- Petits objets (AirPods) : difficiles à distance -> les rapprocher
 - Domain shift : entraîné à la maison, sensible à un nouvel environnement
 - Métriques de validation optimistes (fuite de données)
-- Dépend du cadrage (objet doit être bien visible)
+- Dépend du cadrage (l'objet doit être bien visible dans l'image)
 
 ## 14. Conclusion & perspectives
 - Transfer Learning + Fine-Tuning = très efficace avec peu de données

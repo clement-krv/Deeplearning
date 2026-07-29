@@ -12,7 +12,7 @@
 « L'objectif était de construire un système capable d'identifier, en direct via une webcam, plusieurs de mes objets personnels. J'ai choisi trois objets — mes AirPods, mon iPhone et une montre — plus une classe "fond" pour éviter que le modèle voie un objet quand il n'y en a pas. La contrainte principale : peu de données. On m'a donc demandé de ne pas partir de zéro, mais d'utiliser du transfer learning. »
 
 ## Slide 3 — Les objets & la collecte
-« J'ai constitué mon propre dataset à la webcam : environ 200 images par classe. Pour aller vite, j'ai codé un mode de capture continue qui prend ~4 images par seconde pendant que je tourne l'objet. J'ai volontairement varié les angles, les distances, les fonds et l'éclairage — c'est ce qui rend le modèle robuste. Au total, autour de 920 images. »
+« J'ai constitué mon propre dataset à la webcam : environ 1480 images au total (300 AirPods, 300 iPhone, 334 montre, 547 fond). Pour aller vite, j'ai codé un mode de capture continue qui prend ~4 images par seconde pendant que je tourne l'objet. J'ai volontairement varié les angles, les distances, les fonds et l'éclairage — c'est ce qui rend le modèle robuste. Comme la classe "fond" était plus fournie, j'ai rééquilibré avec une pondération des classes (class_weight). »
 
 ## Slide 4 — Pourquoi le Transfer Learning
 « Entraîner un réseau de neurones convolutif à partir de zéro demande des millions d'images et beaucoup de calcul. À la place, j'ai réutilisé MobileNetV2, un modèle déjà entraîné sur ImageNet — plus d'un million d'images. Il sait déjà reconnaître des formes et des textures ; je réutilise ce savoir. J'ai choisi MobileNetV2 parce qu'il est léger, donc adapté à mon PC sans GPU et à une démo temps réel fluide. »
@@ -36,13 +36,13 @@
 « Pour lutter contre le surapprentissage et gagner en robustesse, j'ai utilisé : la data augmentation — le modèle voit des variantes en luminosité, rotation, zoom ; le Dropout, qui désactive des neurones au hasard ; l'Early Stopping, qui arrête l'entraînement dès que ça ne s'améliore plus en validation ; et enfin le fine-tuning, où je dégèle les dernières couches de MobileNetV2 avec un taux d'apprentissage très faible pour affiner sans tout casser. »
 
 ## Slide 11 — Résultats
-« Résultat : ma baseline avec MobileNetV2 gelé atteint environ 97,8 % en validation. Après fine-tuning, je monte à ~99,5 %, avec une matrice de confusion quasi parfaite. Attention, je reste honnête : ces chiffres sont optimistes à cause de la fuite de données dont j'ai parlé. Voici les courbes TensorBoard : train et validation restent proches, donc pas d'overfitting marqué. »
+« Résultat : ma baseline avec MobileNetV2 gelé atteint environ 94,9 % en validation. Après fine-tuning, je monte à 97,6 %, avec seulement 7 erreurs sur 296 images de validation, et toutes les classes au-dessus de 96 %. Attention, je reste honnête : ces chiffres sont encore un peu optimistes à cause de la fuite de données dont j'ai parlé. Voici les courbes TensorBoard : train et validation restent proches, donc pas d'overfitting marqué. »
 
 ## Slide 12 — Démo
-« Passons à la démonstration en direct. » [Lancer 04_demo_temps_reel.py. Montrer chaque objet PRÈS de la caméra. Montrer le "rien" → fond. Commenter le pourcentage de confiance affiché.]
+« Passons à la démonstration en direct. » [Lancer 05_demo_finale.py — affichage épuré. Montrer chaque objet PRÈS de la caméra (surtout les AirPods, qui sont petits). Montrer le "rien" → rien ne s'affiche.]
 
 ## Slide 13 — Limites
-« Mon système reconnaît la catégorie d'objet, pas l'instance exacte : il ne voit pas la gravure. Il est sensible au changement d'environnement — le fameux domain shift. Mes métriques de validation sont optimistes. Et la reconnaissance dépend du cadrage : l'objet doit être bien visible. »
+« Mon système reconnaît la catégorie d'objet, pas l'instance exacte : il ne voit pas la gravure. Les petits objets comme les AirPods sont plus durs à reconnaître de loin, il faut les rapprocher de la caméra. Il est aussi sensible au changement d'environnement — le fameux domain shift. Et mes métriques de validation restent un peu optimistes à cause de la fuite de données. »
 
 ## Slide 14 — Conclusion
 « Pour conclure : le transfer learning et le fine-tuning permettent d'obtenir de bons résultats avec très peu de données. Mais le vrai apprentissage de ce projet, ça a été la démarche empirique : essayer, échouer, analyser, corriger. Comme pistes d'amélioration : un découpage propre par vidéo pour des métriques honnêtes, plus de données, et pourquoi pas passer à de la détection type YOLO pour localiser l'objet dans l'image. Merci, je suis prêt pour vos questions. »
