@@ -95,4 +95,11 @@
 - **Modèle final retenu :** `models/modele_finetuning.keras`.
 - **À vérifier :** test webcam sur le campus (domain shift), en tenant l'objet près de la caméra.
 
-## Entrée 6 — … (test campus + réglages finaux)
+## Entrée 6 — Dataset final (montre récupérée) + modèle retenu
+
+- **Date :** 2026-07-27
+- **Dataset final :** 1483 images (airpods 301, iphone 301, montre 334, fond 547), bien équilibré, avec class_weight.
+- **Résultats :** baseline 94,9 % → **fine-tuning 97,6 % val acc** (loss 0,095). Matrice : fond 108/111, montre 63/64, airpods 61/62, iphone 57/59 (7 erreurs / 296).
+- **Analyse :** meilleur compromis obtenu — score élevé ET crédible (dataset large et varié, classes équilibrées, fuite de données réduite). Toutes les classes > 96 %.
+- **Modèle final retenu :** `models/modele_finetuning.keras`.
+- **Reste :** test webcam campus (domain shift), puis rapport PDF + présentation Gamma + commit Git.
